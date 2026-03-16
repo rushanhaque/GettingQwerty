@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GettingQwerty — Typing Battle Royale</title>
+  <meta name="description" content="Real-time typing speed battle royale. 100 players. One sentence. Last one typing loses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="splash-screen" class="screen active">
+  <div class="splash-bg">
+    <div class="grid-overlay"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+  <div class="splash-content">
+    <div class="logo-block">
+      <span class="logo-letter" style="--i:0">G</span>
+      <span class="logo-letter" style="--i:1">e</span>
+      <span class="logo-letter" style="--i:2">t</span>
+      <span class="logo-letter" style="--i:3">t</span>
+      <span class="logo-letter" style="--i:4">i</span>
+      <span class="logo-letter" style="--i:5">n</span>
+      <span class="logo-letter" style="--i:6">g</span>
+      <span class="logo-letter" style="--i:7">Q</span>
+      <span class="logo-letter" style="--i:8">w</span>
+      <span class="logo-letter" style="--i:9">e</span>
+      <span class="logo-letter" style="--i:10">r</span>
+      <span class="logo-letter" style="--i:11">t</span>
+      <span class="logo-letter" style="--i:12">y</span>
+    </div>
+    <p class="tagline">Typing · Battle · Royale</p>
+    <div class="stats-row">
+      <div class="stat-pill">⚡ Real-time multiplayer</div>
+      <div class="stat-pill">🏆 100 players</div>
+      <div class="stat-pill">💀 Last one typing loses</div>
+    </div>
+    <div class="splash-buttons">
+      <button id="btn-play-solo" class="btn btn-primary" onclick="startSoloGame()">
+        <span class="btn-icon">🎮</span> Play Solo
+      </button>
+      <button id="btn-play-sim" class="btn btn-secondary" onclick="startSimulatedGame()">
+        <span class="btn-icon">🤖</span> Bot Match (100 Bots)
+      </button>
+      <button id="btn-leaderboard" class="btn btn-ghost" onclick="showScreen('leaderboard-screen')">
+        <span class="btn-icon">📊</span> Leaderboard
+      </button>
+    </div>
+    <div class="mode-selector">
+      <span class="mode-label">Difficulty:</span>
+      <div class="cyber-selector">
+        <input type="radio" name="difficulty" id="diff-normal" value="normal" checked onclick="setDifficulty('normal')">
+        <input type="radio" name="difficulty" id="diff-hard" value="hard" onclick="setDifficulty('hard')">
+        <input type="radio" name="difficulty" id="diff-insane" value="insane" onclick="setDifficulty('insane')">
+        <div class="selector-track">
+          <div class="indicator bar-left"></div>
+          <div class="indicator bar-right"></div>
+          <div class="circuit">
+            <div class="circuit-line horizontal"></div>
+            <div class="circuit-line horizontal"></div>
+            <div class="circuit-line vertical"></div>
+            <div class="circuit-line vertical"></div>
+          </div>
+          <div class="lever">
+            <div class="lever-inner"></div>
+          </div>
+          <div class="power-burst"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="brand-footer">
+    Developed by <a href="https://www.rushanhaque.online" target="_blank" class="brand-link">Rushan Haque</a>
+  </footer>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="game-layout">
+
+    <div class="hud-top">
+      <div class="hud-left">
+        <button class="back-btn-hud" onclick="quitMatch()">← Quit</button>
+        <div style="width: 16px;"></div>
+        <span class="hud-label">ROUND</span>
+        <span class="hud-value" id="round-num">1</span>
+      </div>
+      <div class="hud-center">
+        <div class="player-count-display">
+          <span class="player-icon">👤</span>
+          <span id="alive-count">100</span>
+          <span class="hud-label">ALIVE</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <span class="hud-label">TIME</span>
+        <span class="hud-value timer-value" id="round-timer">30</span>
+      </div>
+    </div>
+
+    <div class="players-bar" id="players-bar"></div>
+
+    <div id="elim-banner" class="elim-banner hidden">
+      <span id="elim-text">💀 10 players eliminated!</span>
+    </div>
+
+    <div class="typing-arena">
+      <div class="round-badge" id="round-badge">ROUND 1 — 100 PLAYERS</div>
+      <div class="category-badge" id="category-badge">🔤 Common Words</div>
+      <div class="sentence-display" id="sentence-display"></div>
+      <div class="wpm-display">
+        <span id="wpm-value">0</span> <span class="wpm-label">WPM</span>
+        <span class="acc-sep">|</span>
+        <span id="acc-value">100</span><span class="wpm-label">% ACC</span>
+      </div>
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="typing-input"
+          class="typing-input"
+          placeholder="Start typing when the round begins..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <div class="input-glow"></div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="ranking-sidebar">
+      <div class="sidebar-title">LIVE RANKINGS</div>
+      <div id="ranking-list" class="ranking-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="countdown-screen" class="screen">
+  <div class="countdown-content">
+    <div class="countdown-label">GET READY</div>
+    <div class="countdown-number" id="countdown-num">3</div>
+    <div class="countdown-sub" id="countdown-sub">Round 1 · 100 Players</div>
+  </div>
+</div>
+
+<div id="result-screen" class="screen">
+  <div class="result-content">
+    <div class="result-icon" id="result-icon">🏆</div>
+    <div class="result-title" id="result-title">VICTORY!</div>
+    <div class="result-sub" id="result-sub">You survived all rounds</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="result-stat-value" id="res-wpm">0</div>
+        <div class="result-stat-label">Peak WPM</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-value" id="res-acc">0%</div>
+        <div class="result-stat-label">Accuracy</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-value" id="res-rounds">0</div>
+        <div class="result-stat-label">Rounds Survived</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-value" id="res-rank">0</div>
+        <div class="result-stat-label">Final Rank</div>
+      </div>
+    </div>
+    <div class="result-btns">
+      <button class="btn btn-primary" onclick="startSoloGame()">Play Again</button>
+      <button class="btn btn-ghost" onclick="showScreen('splash-screen')">Main Menu</button>
+    </div>
+  </div>
+  <footer class="brand-footer">
+    Developed by <a href="https://www.rushanhaque.online" target="_blank" class="brand-link">Rushan Haque</a>
+  </footer>
+</div>
+
+<div id="leaderboard-screen" class="screen">
+  <div class="leaderboard-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+       <button class="back-btn" onclick="showScreen('splash-screen')">← Back &nbsp;</button>
+       <h1 class="lb-title">🏆 Leaderboard</h1>
+       <div style="width: 60px;"></div>
+    </div>
+    <div class="lb-tabs">
+      <button class="lb-tab active" onclick="switchLBTab('global', this)">Global</button>
+      <button class="lb-tab" onclick="switchLBTab('daily', this)">Daily</button>
+      <button class="lb-tab" onclick="switchLBTab('personal', this)">Personal Best</button>
+    </div>
+    <div id="lb-list" class="lb-list"></div>
+  </div>
+  <footer class="brand-footer">
+    Developed by <a href="https://www.rushanhaque.online" target="_blank" class="brand-link">Rushan Haque</a>
+  </footer>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
